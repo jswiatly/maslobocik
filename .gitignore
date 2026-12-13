@@ -1,0 +1,11 @@
+.env
+.env*
+node_modules/
+package-lock.json
+.netrc
+commands/*.mp3
+daemon/
+Masłobot/
+service.js
+uninstall.js
+test.js
