@@ -11,10 +11,9 @@ async function connect() {
   if (!connection) {
     await client.connect();
     connection = client.db(dbName);
-    await connection.collection(collectionName).createIndex(
-      { dcid: 1 },
-      { unique: true },
-    );
+    await connection
+      .collection(collectionName)
+      .createIndex({ dcid: 1 }, { unique: true });
   }
   return connection;
 }
@@ -53,7 +52,7 @@ async function updateUser(user) {
 
   const result = await collection.updateOne(
     { dcid: user.dcid },
-    { $set: user }
+    { $set: user },
   );
 
   if (result.matchedCount > 0) {
@@ -98,10 +97,7 @@ async function claimBonus(userID, amount, now, cutoff) {
   const result = await collection.findOneAndUpdate(
     {
       dcid: userID,
-      $or: [
-        { lastBonus: { $exists: false } },
-        { lastBonus: { $lte: cutoff } },
-      ],
+      $or: [{ lastBonus: { $exists: false } }, { lastBonus: { $lte: cutoff } }],
     },
     [
       {

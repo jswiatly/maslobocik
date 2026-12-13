@@ -1,5 +1,5 @@
 const { SlashCommandBuilder } = require("discord.js");
-const db = require("../db");
+const { claimBonus } = require("#users");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -9,10 +9,8 @@ module.exports = {
     await interaction.deferReply();
 
     const userID = interaction.user.id;
-    const now = new Date();
     const cooldownSeconds = 90;
-    const cutoff = new Date(now.getTime() - cooldownSeconds * 1000);
-    const user = await db.claimBonus(userID, 100, now, cutoff);
+    const user = await claimBonus(userID, 100, cooldownSeconds);
 
     if (!user) {
       await interaction.editReply(

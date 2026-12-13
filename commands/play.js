@@ -33,13 +33,16 @@ module.exports = {
       });
     }
 
-    const botPermissions = voiceChannel.permissionsFor(interaction.guild.members.me);
+    const botPermissions = voiceChannel.permissionsFor(
+      interaction.guild.members.me,
+    );
     if (
       !botPermissions?.has(PermissionFlagsBits.Connect) ||
       !botPermissions.has(PermissionFlagsBits.Speak)
     ) {
       return interaction.reply({
-        content: "❌ Bot potrzebuje na tym kanale uprawnień **Połącz** i **Mówienie**.",
+        content:
+          "❌ Bot potrzebuje na tym kanale uprawnień **Połącz** i **Mówienie**.",
         ephemeral: true,
       });
     }
@@ -67,9 +70,11 @@ module.exports = {
         queueData.handlingPlayerError = true;
         stopTranscoder(queueData);
         queueData.current++;
-        void playNextInQueue(interaction.guild.id, interaction.client).finally(() => {
-          queueData.handlingPlayerError = false;
-        });
+        void playNextInQueue(interaction.guild.id, interaction.client).finally(
+          () => {
+            queueData.handlingPlayerError = false;
+          },
+        );
       });
 
       interaction.client.musicQueues.set(interaction.guild.id, queueData);
@@ -114,9 +119,12 @@ module.exports = {
       }
 
       // Jeśli użyto ytsearch, wynik jest w tablicy 'entries'
-      const entries = Array.isArray(details.entries) ? details.entries : [details];
+      const entries = Array.isArray(details.entries)
+        ? details.entries
+        : [details];
       details = entries.find(
-        (entry) => entry?.id && (entry.webpage_url || entry.original_url || entry.url),
+        (entry) =>
+          entry?.id && (entry.webpage_url || entry.original_url || entry.url),
       );
 
       if (!details || !details.id) {
@@ -170,12 +178,18 @@ module.exports = {
           console.log(
             `[VOICE] ${interaction.guild.id}: ${oldState.status} -> ${newState.status}`,
           );
-          if (oldState.networking !== newState.networking && newState.networking) {
-            newState.networking.on("stateChange", (oldNetworking, networking) => {
-              console.log(
-                `[VOICE UDP] ${interaction.guild.id}: ${oldNetworking.code} -> ${networking.code}`,
-              );
-            });
+          if (
+            oldState.networking !== newState.networking &&
+            newState.networking
+          ) {
+            newState.networking.on(
+              "stateChange",
+              (oldNetworking, networking) => {
+                console.log(
+                  `[VOICE UDP] ${interaction.guild.id}: ${oldNetworking.code} -> ${networking.code}`,
+                );
+              },
+            );
           }
         });
 
@@ -195,7 +209,7 @@ module.exports = {
                   5_000,
                 ),
               ]);
-            } catch (error) {
+            } catch {
               if (queueData.connection) queueData.connection.destroy();
               interaction.client.musicQueues.delete(interaction.guild.id);
             }
@@ -217,12 +231,11 @@ module.exports = {
       if (queueData.connection) {
         cleanupQueue(interaction.guild.id, interaction.client);
       }
-      const message = error?.code === "ABORT_ERR"
-        ? "❌ Bot nie zdołał połączyć się z Discord Voice. Sprawdź uprawnienie **Mówienie** bota oraz czy komputer/serwer ma dostęp do wychodzącego UDP."
-        : "❌ Nie udało się znaleźć lub odtworzyć dostępnego utworu. Spróbuj dokładniejszej nazwy albo innego linku.";
-      await interaction.editReply(
-        message,
-      );
+      const message =
+        error?.code === "ABORT_ERR"
+          ? "❌ Bot nie zdołał połączyć się z Discord Voice. Sprawdź uprawnienie **Mówienie** bota oraz czy komputer/serwer ma dostęp do wychodzącego UDP."
+          : "❌ Nie udało się znaleźć lub odtworzyć dostępnego utworu. Spróbuj dokładniejszej nazwy albo innego linku.";
+      await interaction.editReply(message);
     }
   },
 };
@@ -233,7 +246,8 @@ async function playNextInQueue(guildId, client) {
   if (!queueData) return;
 
   if (queueData.current >= queueData.queue.length) {
-    if (queueData.textChannel) queueData.textChannel.send("👋 Kolejka się skończyła!");
+    if (queueData.textChannel)
+      queueData.textChannel.send("👋 Kolejka się skończyła!");
     cleanupQueue(guildId, client);
     return;
   }
@@ -272,12 +286,17 @@ async function playNextInQueue(guildId, client) {
     const transcoder = spawn(
       ffmpegPath,
       [
-        "-i", "pipe:0",
+        "-i",
+        "pipe:0",
         "-vn",
-        "-loglevel", "error",
-        "-f", "s16le",
-        "-ar", "48000",
-        "-ac", "2",
+        "-loglevel",
+        "error",
+        "-f",
+        "s16le",
+        "-ar",
+        "48000",
+        "-ac",
+        "2",
         "pipe:1",
       ],
       { stdio: ["pipe", "pipe", "pipe"] },
@@ -288,7 +307,9 @@ async function playNextInQueue(guildId, client) {
     });
     source.catch((error) => {
       if (!source.killed) {
-        console.error(`[yt-dlp stream error] ${error.shortMessage || error.message}`);
+        console.error(
+          `[yt-dlp stream error] ${error.shortMessage || error.message}`,
+        );
       }
       transcoder.stdin.destroy();
     });

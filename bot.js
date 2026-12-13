@@ -1,8 +1,8 @@
-const { Collection, Events, EmbedBuilder } = require("discord.js");
+const { Collection, EmbedBuilder } = require("discord.js");
 const fs = require("fs");
 const path = require("path");
-const { client } = require("./client");
-const { getUser, addUser } = require("./db");
+const { client } = require("#client");
+const { ensureUser } = require("#users");
 const cron = require("node-cron");
 
 const CHANNEL_ID = "1314250975053353061"; //kanał bot
@@ -59,34 +59,7 @@ client.on("interactionCreate", async (interaction) => {
       console.log(
         `${interaction.user.tag} wywołał komendę: ${command.data.name}`,
       );
-      if (!(await getUser({ dcid: interaction.member.id }))) {
-        let obiect = {
-          dcid: interaction.member.id,
-          bf1: {
-            id: "",
-            name: "",
-            last_kills: -1,
-            last_deaths: -1,
-            last_headshots: -1,
-            last_points: -1,
-            last_rank: -1,
-            last_games_played: -1,
-            last_wins: -1,
-          },
-          lol: {
-            nametag: "",
-            puuid: "",
-            lastMatchId: "",
-            lastWinMatchId: "",
-          },
-          tft: {
-            puuid: "",
-            lastMatchId: -1,
-          },
-          balance: 0,
-        };
-        await addUser(obiect);
-      }
+      await ensureUser(interaction.user.id);
 
       await command.execute(interaction);
     } else if (interaction.isButton()) {
@@ -121,7 +94,7 @@ client.on("interactionCreate", async (interaction) => {
 
         // Jeśli nie ma odtwarzania, rozpoczynamy odtwarzanie
         if (!queueData.connection) {
-          const { playNextInQueue } = require("./commands/play");
+          const { playNextInQueue } = require("#commands/play");
           playNextInQueue(interaction.guild.id, client);
         }
       }

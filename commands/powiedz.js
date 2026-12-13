@@ -76,7 +76,9 @@ module.exports = {
     } catch (error) {
       await fs.promises.unlink(tempFile).catch(() => {});
       console.error("Błąd /powiedz:", error);
-      await interaction.editReply("❌ Nie udało się wygenerować lub odtworzyć mowy.");
+      await interaction.editReply(
+        "❌ Nie udało się wygenerować lub odtworzyć mowy.",
+      );
     }
   },
 };
