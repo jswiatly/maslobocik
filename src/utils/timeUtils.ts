@@ -1,4 +1,4 @@
-function formatTime(seconds) {
+export function formatTime(seconds: number) {
   if (!Number.isInteger(seconds) || seconds < 0) {
     throw new Error("Podana wartość musi być dodatnią liczbą całkowitą.");
   }
@@ -29,5 +29,3 @@ function formatTime(seconds) {
 
   return parts.join(" i ");
 }
-
-module.exports = { formatTime };

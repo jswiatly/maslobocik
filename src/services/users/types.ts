@@ -1,4 +1,4 @@
-const { z } = require("zod");
+import { z } from "zod";
 
 const bf1Schema = z
   .object({
@@ -35,15 +35,14 @@ const userSchema = z.object({
   bf1: bf1Schema,
   lol: leagueOfLegendsSchema,
   tft: tftSchema,
-  balance: z.number().finite().nonnegative().default(0),
+  balance: z.number().nonnegative().default(0),
   lastBonus: z.date().optional(),
 });
 
-function createUser(dcid) {
+export type UserEntity = z.infer<typeof userSchema>
+
+function createUser(dcid: string) {
   return userSchema.parse({ dcid });
 }
 
-module.exports = {
-  userSchema,
-  createUser,
-};
+export { userSchema, createUser };

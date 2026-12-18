@@ -1,7 +1,7 @@
-const { Client, GatewayIntentBits } = require("discord.js");
+import { Client, GatewayIntentBits } from "discord.js";
 
+// Inicjalizacja klienta discordjs
 const client = new Client({
-  //inicjalizacja klienta discordjs
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildVoiceStates,
@@ -10,4 +10,4 @@ const client = new Client({
   ],
 });
 
-module.exports = { client };
+export default client;

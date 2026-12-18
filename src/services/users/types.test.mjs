@@ -1,8 +1,7 @@
 import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 
-const require = createRequire(import.meta.url);
-const { createUser, userSchema } = require("./types");
+import { createUser, userSchema } from "./types";
 
 describe("user schema", () => {
   it("creates a user document with wallet and game defaults", () => {

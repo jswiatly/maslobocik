@@ -1,6 +1,5 @@
-require("dotenv").config();
-
-const { z } = require("zod");
+import "dotenv/config";
+import { z } from "zod";
 
 const snowflake = z
   .string()
@@ -8,8 +7,11 @@ const snowflake = z
 
 const envSchema = z.object({
   TOKEN: z.string().min(1),
+  DB_CONN_STRING: z.string(), //TOOD: Finish this regex check
+  DB_NAME: z.string(),
   APP_ID: snowflake,
   GUILD_ID: snowflake,
+  CHANNEL_ID: snowflake,
   LOL_API: z.string().min(1),
   GAMES_CHECK_INTERVAL: z.coerce.number().int().positive().default(60000),
 });
@@ -22,4 +24,6 @@ if (!result.success) {
   process.exit(1);
 }
 
-module.exports = result.data;
+export const env = {
+  ...result.data,
+};
